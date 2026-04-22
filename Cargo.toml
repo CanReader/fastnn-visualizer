@@ -1,0 +1,26 @@
+[package]
+name = "fastnn-visualizer"
+version = "0.1.0"
+edition = "2021"
+description = "Interactive web visualizer for a FastNN-trained MNIST MLP"
+license = "MIT"
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal"] }
+tower-http = { version = "0.5", features = ["fs", "cors", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+rand = "0.8"
+
+# FastNN as a local path dep. Uses FastNN's default (CUDA-enabled) build —
+# CPU-only linking isn't fixed yet in the library (TODO: gate FFI decls behind
+# the `cuda` feature).
+fastnn = { path = "../FastNN" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"

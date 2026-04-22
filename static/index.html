@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastNN Visualizer — MNIST MLP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>fastnn <span class="accent">/ mnist</span> — a small neural net, drawn</h1>
+    <div class="meta">
+      <span id="meta-arch">—</span>
+      <span class="sep">·</span>
+      <span id="meta-params">—</span>
+      <span class="sep">·</span>
+      <span id="meta-acc">—</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel panel-left">
+      <h2>pad</h2>
+      <p class="hint">Ink white on black. Stop drawing to predict.</p>
+      <canvas id="pad" width="280" height="280"></canvas>
+      <div class="controls">
+        <button id="clear-btn">clear</button>
+        <button id="predict-btn" class="primary">predict</button>
+      </div>
+      <div class="sample-row">
+        <span>as-fed (28×28)</span>
+        <canvas id="downsampled" width="112" height="112"></canvas>
+      </div>
+
+      <div class="subpanel">
+        <h2>model</h2>
+        <p class="hint">Change architecture, retrain in place.</p>
+
+        <div class="field">
+          <label for="hidden-sizes">hidden layers</label>
+          <input id="hidden-sizes" type="text" value="256, 128" spellcheck="false" />
+          <span class="field-note">comma-separated, up to 4 layers, 4–1024 each</span>
+        </div>
+
+        <div class="field">
+          <label for="activation">activation</label>
+          <select id="activation">
+            <option value="relu">ReLU</option>
+            <option value="sigmoid">Sigmoid</option>
+            <option value="tanh">Tanh</option>
+            <option value="gelu">GELU</option>
+            <option value="silu">SiLU</option>
+            <option value="leakyrelu">LeakyReLU</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="epochs">epochs</label>
+          <input id="epochs" type="number" min="1" max="30" value="8" />
+        </div>
+
+        <div class="field field-inline">
+          <label for="augment">
+            <input id="augment" type="checkbox" checked />
+            augment (shift, rotate, shear, scale)
+          </label>
+        </div>
+
+        <button id="train-btn" class="primary">retrain</button>
+        <div id="train-status" class="train-status">idle.</div>
+      </div>
+    </section>
+
+    <section class="panel panel-network">
+      <h2>activations</h2>
+      <svg id="network" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="legend">
+        <div><span class="swatch swatch-lo"></span>quiet</div>
+        <div><span class="swatch swatch-hi"></span>firing</div>
+        <div class="spacer"></div>
+        <div><span class="swatch pos"></span>excitatory</div>
+        <div><span class="swatch neg"></span>inhibitory</div>
+      </div>
+    </section>
+
+    <section class="panel panel-probs">
+      <h2>output</h2>
+      <div id="probs" class="probs"></div>
+      <div class="verdict">
+        <div class="verdict-label">it thinks</div>
+        <div id="verdict-digit" class="verdict-digit">—</div>
+        <div id="verdict-confidence" class="verdict-confidence">—</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    rust · axum · FastNN · weights cached in <code>models/mnist_mlp.fdl</code> · see <a href="/api/architecture">/api/architecture</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
